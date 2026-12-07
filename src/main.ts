@@ -1,0 +1,11 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+import { configureApp } from './app.setup.js';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  configureApp(app);
+  // All interfaces, so a phone on the same network can reach the API.
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+}
+await bootstrap();
