@@ -61,6 +61,6 @@ export class MeController {
 
   @Patch()
   update(@CurrentUser() user: PublicUser, @Body() body: UpdateMeDto) {
-    return this.users.rename(user.id, body.name);
+    return this.users.update(user.id, body);
   }
 }

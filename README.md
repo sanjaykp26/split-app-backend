@@ -32,7 +32,7 @@ Amounts are integers in paise. Record ids are chosen by the client, so a retried
 | --- | --- |
 | `POST /auth/register` | `{email, password, name}`, returns `{accessToken, user}` |
 | `POST /auth/login` | `{email, password}`, returns `{accessToken, user}` |
-| `GET /me`, `PATCH /me` | Profile; change `{name}` |
+| `GET /me`, `PATCH /me` | Profile; change `{name}` and/or `{avatar}` |
 | `GET /data` | All your groups, expenses and payments |
 | `DELETE /data` | Delete all of them |
 | `PUT /groups/:id` | Create or replace `{name, icon, members}` |

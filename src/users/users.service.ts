@@ -30,9 +30,17 @@ export class UsersService {
     return found ? toPublicUser(found) : null;
   }
 
-  async rename(id: string, name: string): Promise<PublicUser | null> {
+  /** Changes only the fields that are given. */
+  async update(
+    id: string,
+    { name, avatar }: { name?: string; avatar?: string },
+  ): Promise<PublicUser | null> {
+    const changes = {
+      ...(name !== undefined && { name }),
+      ...(avatar !== undefined && { avatar }),
+    };
     const found = await this.users
-      .findByIdAndUpdate(id, { name }, { returnDocument: 'after' })
+      .findByIdAndUpdate(id, changes, { returnDocument: 'after' })
       .lean();
     return found ? toPublicUser(found) : null;
   }

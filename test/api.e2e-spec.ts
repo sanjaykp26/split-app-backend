@@ -70,7 +70,25 @@ describe('accounts', () => {
       .get('/me')
       .set({ Authorization: `Bearer ${login.body.accessToken}` })
       .expect(200);
-    expect(me.body).toEqual({ id: expect.any(String), email: 'a@example.com', name: 'Aarav' });
+    expect(me.body).toEqual({
+      id: expect.any(String),
+      email: 'a@example.com',
+      name: 'Aarav',
+      avatar: '',
+    });
+  });
+
+  it('changes the name and profile icon independently', async () => {
+    const auth = await signUp('icon@example.com');
+    const patch = (body: object) => http().patch('/me').set(auth).send(body);
+    await patch({ avatar: '🦊' }).expect(200);
+    const renamed = await patch({ name: 'Zed' }).expect(200);
+    expect(renamed.body).toMatchObject({ name: 'Zed', avatar: '🦊' });
+    await patch({ avatar: 'not-an-icon' }).expect(400);
+    await patch({ avatar: null }).expect(400);
+    await patch({ name: null }).expect(400);
+    const cleared = await patch({ avatar: '' }).expect(200);
+    expect(cleared.body).toMatchObject({ name: 'Zed', avatar: '' });
   });
 
   it('rejects duplicates, bad passwords and missing tokens', async () => {

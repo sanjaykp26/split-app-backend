@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { AVATARS } from '../users/user.schema.js';
 
 const trimmed = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -35,8 +36,14 @@ export class RegisterDto {
 }
 
 export class UpdateMeDto {
+  // Either field may be left out, but not set to null.
+  @ValidateIf((_, value) => value !== undefined)
   @Transform(trimmed)
   @IsString()
   @MaxLength(30)
-  name: string;
+  name?: string;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsIn(['', ...AVATARS])
+  avatar?: string;
 }
