@@ -39,6 +39,15 @@ export class LedgerController {
     return this.ledger.addExpense(owner, body);
   }
 
+  @Put('expenses/:id')
+  updateExpense(
+    @CurrentUser('id') owner: string,
+    @Param('id') id: string,
+    @Body() body: CreateExpenseDto,
+  ) {
+    return this.ledger.updateExpense(owner, id, body);
+  }
+
   @Delete('expenses/:id')
   @HttpCode(204)
   deleteExpense(@CurrentUser('id') owner: string, @Param('id') id: string) {

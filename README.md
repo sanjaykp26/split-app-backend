@@ -1,6 +1,6 @@
-# Split App backend
+# Duesly backend
 
-NestJS API with MongoDB for the Split App mobile app (the `split-app` repository).
+NestJS API with MongoDB for the Duesly mobile app (the `split-app-mobile` repository).
 
 ## Run
 
@@ -38,6 +38,7 @@ Amounts are integers in paise. Record ids are chosen by the client, so a retried
 | `PUT /groups/:id` | Create or replace `{name, icon, members}` |
 | `DELETE /groups/:id` | Delete the group with its expenses and payments |
 | `POST /expenses`, `DELETE /expenses/:id` | Add or delete an expense |
+| `PUT /expenses/:id` | Edit an expense (same body as adding; the group can't change) |
 | `POST /payments`, `DELETE /payments/:id` | Add or delete a payment |
 
 ## Before putting it online

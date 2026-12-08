@@ -81,6 +81,28 @@ export class LedgerService {
   }
 
   async addExpense(owner: string, dto: CreateExpenseDto) {
+    await this.checkExpense(owner, dto);
+    return this.insertOnce(this.expenses, owner, dto);
+  }
+
+  /** Replaces an expense. It stays in its group and keeps its creation time. */
+  async updateExpense(owner: string, id: string, dto: CreateExpenseDto) {
+    if (dto.id !== id) throw new BadRequestException('Expense id does not match');
+    await this.checkExpense(owner, dto);
+
+    const { description, amountCents, paidBy, shares, date } = dto;
+    const updated = await this.expenses
+      .findOneAndUpdate(
+        { owner, id, groupId: dto.groupId },
+        { $set: { description, amountCents, paidBy, shares, date } },
+        { returnDocument: 'after', projection: PUBLIC },
+      )
+      .lean();
+    if (!updated) throw new NotFoundException('Expense not found');
+    return updated;
+  }
+
+  private async checkExpense(owner: string, dto: CreateExpenseDto) {
     const members = await this.memberIds(owner, dto.groupId);
     if (!members.has(dto.paidBy)) throw new BadRequestException('Unknown payer');
 
@@ -95,8 +117,6 @@ export class LedgerService {
     if (shares.reduce((sum, [, cents]) => sum + cents, 0) !== dto.amountCents) {
       throw new BadRequestException('Shares must add up to the amount');
     }
-
-    return this.insertOnce(this.expenses, owner, dto);
   }
 
   async addPayment(owner: string, dto: CreatePaymentDto) {

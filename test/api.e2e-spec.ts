@@ -145,6 +145,32 @@ describe('ledger', () => {
       .expect(409);
   });
 
+  it('edits an expense without moving or duplicating it', async () => {
+    const auth = await signUp('edit@example.com');
+    await http().put('/groups/g1').set(auth).send(group).expect(200);
+    await http().put('/groups/g2').set(auth).send(group).expect(200);
+    const added = await http().post('/expenses').set(auth).send(expense).expect(201);
+    const edited = {
+      ...expense,
+      description: 'Lunch',
+      amountCents: 900,
+      paidBy: 'priya',
+      shares: { you: 900 },
+    };
+    await http().put('/expenses/e1').set(auth).send(edited).expect(200);
+
+    await http().put('/expenses/e1').set(auth).send({ ...edited, shares: { you: 1 } }).expect(400);
+    await http().put('/expenses/other').set(auth).send(edited).expect(400);
+    await http().put('/expenses/e1').set(auth).send({ ...edited, groupId: 'g2' }).expect(404);
+    await http().put('/expenses/e2').set(auth).send({ ...edited, id: 'e2' }).expect(404);
+    const stranger = await signUp('stranger@example.com');
+    await http().put('/groups/g1').set(stranger).send(group).expect(200);
+    await http().put('/expenses/e1').set(stranger).send(edited).expect(404);
+
+    const { body } = await http().get('/data').set(auth).expect(200);
+    expect(body.expenses).toEqual([{ ...edited, createdAt: added.body.createdAt }]);
+  });
+
   it('keeps accounts apart', async () => {
     const mine = await signUp('mine@example.com');
     const theirs = await signUp('theirs@example.com');
